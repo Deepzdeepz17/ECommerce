@@ -1,0 +1,30 @@
+
+<h2>{{ storeName }}</h2>
+
+<p>{{ welcomeMessage }}</p>
+
+<h3>Product: {{ productName }}</h3>
+
+<p>Price: ₹{{ price }}</p>
+
+<img [src]="imageUrl" alt="Product image">
+
+<br><br>
+
+<button (click)="showMessage()">Click Me</button>
+
+<p>{{ message }}</p>
+<h3>Search Product</h3>
+
+<input
+  type="text"
+  [(ngModel)]="productSearch"
+  placeholder="Enter product name">
+
+<p>You searched for: {{ productSearch }}</p>
+<app-header
+  [storeName]="storeName"
+  (headerClicked)="receiveMessage($event)">
+</app-header>
+
+<p>{{ headerMessage }}</p>
