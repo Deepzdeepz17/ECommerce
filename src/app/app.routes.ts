@@ -1,17 +1,22 @@
+
 import { Routes } from '@angular/router';
-import { Home } from './components/home/home';
 
 export const routes: Routes = [
   {
     path: '',
-    component: Home
+    redirectTo: 'home',
+    pathMatch: 'full'
   },
   {
     path: 'home',
-    component: Home
+    loadComponent: () =>
+      import('./components/home/home')
+        .then(m => m.Home)
   },
   {
-    path: '**',
-    redirectTo: ''
+    path: 'categories',
+    loadComponent: () =>
+      import('./components/category-management/category-management')
+        .then(m => m.CategoryManagement)
   }
 ];
