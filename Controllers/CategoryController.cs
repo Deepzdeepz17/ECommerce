@@ -1,53 +1,57 @@
 ﻿
 using ECommerceAPI.DTOs;
 using ECommerceAPI.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerceAPI.Controllers
 {
-    [Route("api/[controller]")]
+    [Authorize]
     [ApiController]
+    [Route("api/[controller]")]
     public class CategoriesController : ControllerBase
     {
-        private readonly ICategoryService _service;
+        private readonly ICategoryService _categoryService;
 
-        public CategoriesController(ICategoryService service)
+        public CategoriesController(ICategoryService categoryService)
         {
-            _service = service;
+            _categoryService = categoryService;
         }
 
-        // GET: api/categories
+        // GET: api/Categories
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var categories = await _service.GetAllAsync();
+            var categories = await _categoryService.GetAllAsync();
             return Ok(categories);
         }
 
-        // GET: api/categories/1
+        // GET: api/Categories/1
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var category = await _service.GetByIdAsync(id);
+            var category = await _categoryService.GetByIdAsync(id);
 
             if (category == null)
-                return NotFound(new { message = "Category not found." });
+                return NotFound();
 
             return Ok(category);
         }
 
-        // POST: api/categories
+        // POST: api/Categories
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(CategoryCreateDto dto)
         {
             try
             {
-                var category = await _service.CreateAsync(dto);
+                var category = await _categoryService.CreateAsync(dto);
 
                 return CreatedAtAction(
                     nameof(GetById),
                     new { id = category.CategoryId },
-                    category);
+                    category
+                );
             }
             catch (InvalidOperationException ex)
             {
@@ -59,18 +63,18 @@ namespace ECommerceAPI.Controllers
             }
         }
 
-        // PUT: api/categories/1
+        // PUT: api/Categories/1
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(
-            int id,
-            CategoryUpdateDto dto)
+            int id, CategoryUpdateDto dto)
         {
             try
             {
-                var category = await _service.UpdateAsync(id, dto);
+                var category = await _categoryService.UpdateAsync(id, dto);
 
                 if (category == null)
-                    return NotFound(new { message = "Category not found." });
+                    return NotFound();
 
                 return Ok(category);
             }
@@ -84,14 +88,15 @@ namespace ECommerceAPI.Controllers
             }
         }
 
-        // DELETE: api/categories/1
+        // DELETE: api/Categories/1
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
-            var deleted = await _service.DeleteAsync(id);
+            bool deleted = await _categoryService.DeleteAsync(id);
 
             if (!deleted)
-                return NotFound(new { message = "Category not found." });
+                return NotFound();
 
             return NoContent();
         }

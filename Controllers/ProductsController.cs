@@ -1,53 +1,57 @@
 
 using ECommerceAPI.DTOs;
 using ECommerceAPI.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerceAPI.Controllers
 {
-    [Route("api/[controller]")]
+    [Authorize]
     [ApiController]
+    [Route("api/[controller]")]
     public class ProductsController : ControllerBase
     {
-        private readonly IProductService _service;
+        private readonly IProductService _productService;
 
-        public ProductsController(IProductService service)
+        public ProductsController(IProductService productService)
         {
-            _service = service;
+            _productService = productService;
         }
 
-        // GET: api/products
+        // GET: api/Products
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var products = await _service.GetAllAsync();
+            var products = await _productService.GetAllAsync();
             return Ok(products);
         }
 
-        // GET: api/products/1
+        // GET: api/Products/1
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
-            var product = await _service.GetByIdAsync(id);
+            var product = await _productService.GetByIdAsync(id);
 
             if (product == null)
-                return NotFound(new { message = "Product not found." });
+                return NotFound();
 
             return Ok(product);
         }
 
-        // POST: api/products
+        // POST: api/Products
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(ProductCreateDto dto)
         {
             try
             {
-                var product = await _service.CreateAsync(dto);
+                var product = await _productService.CreateAsync(dto);
 
                 return CreatedAtAction(
                     nameof(GetById),
                     new { id = product.ProductId },
-                    product);
+                    product
+                );
             }
             catch (ArgumentException ex)
             {
@@ -55,18 +59,18 @@ namespace ECommerceAPI.Controllers
             }
         }
 
-        // PUT: api/products/1
+        // PUT: api/Products/1
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(
-            int id,
-            ProductUpdateDto dto)
+            int id, ProductUpdateDto dto)
         {
             try
             {
-                var product = await _service.UpdateAsync(id, dto);
+                var product = await _productService.UpdateAsync(id, dto);
 
                 if (product == null)
-                    return NotFound(new { message = "Product not found." });
+                    return NotFound();
 
                 return Ok(product);
             }
@@ -76,14 +80,15 @@ namespace ECommerceAPI.Controllers
             }
         }
 
-        // DELETE: api/products/1
+        // DELETE: api/Products/1
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
-            var deleted = await _service.DeleteAsync(id);
+            bool deleted = await _productService.DeleteAsync(id);
 
             if (!deleted)
-                return NotFound(new { message = "Product not found." });
+                return NotFound();
 
             return NoContent();
         }

@@ -8,10 +8,14 @@ namespace ECommerceAPI.Services
     public class UserService : IUserService
     {
         private readonly IUserRepository _repository;
+        private readonly JwtService _jwtService;
 
-        public UserService(IUserRepository repository)
+        public UserService(
+            IUserRepository repository,
+            JwtService jwtService)
         {
             _repository = repository;
+            _jwtService = jwtService;
         }
 
         public async Task<bool> RegisterAsync(UserRegisterDto dto)
@@ -45,6 +49,31 @@ namespace ECommerceAPI.Services
             await _repository.SaveChangesAsync();
 
             return true;
+        }
+
+        public async Task<AuthResponseDto?> LoginAsync(UserLoginDto dto)
+        {
+            string email = dto.Email.Trim().ToLowerInvariant();
+
+            var user = await _repository.GetByEmailAsync(email);
+
+            if (user == null || !user.IsActive)
+                return null;
+
+            bool passwordValid = BCrypt.Net.BCrypt.Verify(
+                dto.Password,
+                user.PasswordHash);
+
+            if (!passwordValid)
+                return null;
+
+            return new AuthResponseDto
+            {
+                Token = _jwtService.GenerateToken(user),
+                Name = user.Name,
+                Email = user.Email,
+                Role = user.Role
+            };
         }
     }
 }

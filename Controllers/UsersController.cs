@@ -16,6 +16,7 @@ namespace ECommerceAPI.Controllers
             _userService = userService;
         }
 
+        // User Registration
         [HttpPost("register")]
         public async Task<IActionResult> Register(UserRegisterDto dto)
         {
@@ -24,10 +25,12 @@ namespace ECommerceAPI.Controllers
                 bool result = await _userService.RegisterAsync(dto);
 
                 if (!result)
+                {
                     return Conflict(new
                     {
                         message = "Email already registered."
                     });
+                }
 
                 return Ok(new
                 {
@@ -38,6 +41,23 @@ namespace ECommerceAPI.Controllers
             {
                 return BadRequest(new { message = ex.Message });
             }
+        }
+
+        // User Login
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(UserLoginDto dto)
+        {
+            var result = await _userService.LoginAsync(dto);
+
+            if (result == null)
+            {
+                return Unauthorized(new
+                {
+                    message = "Invalid email or password."
+                });
+            }
+
+            return Ok(result);
         }
     }
 }
