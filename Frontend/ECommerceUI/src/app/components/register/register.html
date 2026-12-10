@@ -1,0 +1,32 @@
+<h2>Create Account</h2>
+
+<form (ngSubmit)="register()" #registerForm="ngForm">
+  <input
+    type="text"
+    name="name"
+    [(ngModel)]="name"
+    placeholder="Full Name"
+    required />
+
+  <input
+    type="email"
+    name="email"
+    [(ngModel)]="email"
+    placeholder="Email"
+    required />
+
+  <input
+    type="password"
+    name="password"
+    [(ngModel)]="password"
+    placeholder="Password (minimum 8 characters)"
+    minlength="8"
+    required />
+
+  <button type="submit" [disabled]="registerForm.invalid">
+    Register
+  </button>
+</form>
+
+<p>{{ message }}</p>
+<a routerLink="/login">Already have an account? Login</a>
