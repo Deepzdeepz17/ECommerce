@@ -1,1 +1,24 @@
-<p>login works!</p>
+<h2>Login</h2>
+
+<form (ngSubmit)="login()" #loginForm="ngForm">
+  <input
+    type="email"
+    name="email"
+    [(ngModel)]="email"
+    placeholder="Email"
+    required />
+
+  <input
+    type="password"
+    name="password"
+    [(ngModel)]="password"
+    placeholder="Password"
+    required />
+
+  <button type="submit" [disabled]="loginForm.invalid">
+    Login
+  </button>
+</form>
+
+<p>{{ message }}</p>
+<a routerLink="/register">New customer? Register</a>

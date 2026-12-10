@@ -1,5 +1,5 @@
-
 import { Routes } from '@angular/router';
+import { authGuard } from './services/auth.guard';
 
 export const routes: Routes = [
   {
@@ -14,9 +14,26 @@ export const routes: Routes = [
         .then(m => m.Home)
   },
   {
+    path: 'register',
+    loadComponent: () =>
+      import('./components/register/register')
+        .then(m => m.Register)
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./components/login/login')
+        .then(m => m.Login)
+  },
+  {
     path: 'categories',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./components/category-management/category-management')
         .then(m => m.CategoryManagement)
+  },
+  {
+    path: '**',
+    redirectTo: 'home'
   }
 ];
