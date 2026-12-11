@@ -1,0 +1,43 @@
+<h2>Product Catalogue</h2>
+
+<input
+  type="text"
+  [(ngModel)]="keyword"
+  placeholder="Search products..."
+  (keyup.enter)="pageNumber = 1; loadProducts()">
+
+<button (click)="pageNumber = 1; loadProducts()">Search</button>
+
+<select [(ngModel)]="sortBy" (change)="pageNumber = 1; loadProducts()">
+  <option value="name">Sort by Name</option>
+  <option value="price">Sort by Price</option>
+</select>
+
+<button (click)="descending = !descending; pageNumber = 1; loadProducts()">
+  {{ descending ? 'Descending' : 'Ascending' }}
+</button>
+
+<p>{{ message }}</p>
+
+<div *ngFor="let product of products">
+  <h3>{{ product.productName }}</h3>
+  <p>{{ product.description }}</p>
+  <p>Price: {{ product.price | currency }}</p>
+  <p>Stock: {{ product.stock }}</p>
+  <button [disabled]="product.stock < 1" (click)="addToCart(product)">
+    Add to Cart
+  </button>
+  <hr>
+</div>
+
+<button (click)="previousPage()" [disabled]="pageNumber === 1">
+  Previous
+</button>
+
+<span>Page {{ pageNumber }}</span>
+
+<button (click)="nextPage()" [disabled]="pageNumber * 10 >= totalCount">
+  Next
+</button>
+
+<p><a routerLink="/cart">View Shopping Cart</a></p>
