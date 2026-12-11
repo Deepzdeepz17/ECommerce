@@ -1,4 +1,3 @@
-
 using ECommerceAPI.DTOs;
 using ECommerceAPI.Models;
 using ECommerceAPI.Repositories;
@@ -21,14 +20,12 @@ namespace ECommerceAPI.Services
         public async Task<IEnumerable<ProductResponseDto>> GetAllAsync()
         {
             var products = await _productRepository.GetAllAsync();
-
             return products.Select(MapToDto);
         }
 
         public async Task<ProductResponseDto?> GetByIdAsync(int id)
         {
             var product = await _productRepository.GetByIdAsync(id);
-
             return product == null ? null : MapToDto(product);
         }
 
@@ -54,13 +51,11 @@ namespace ECommerceAPI.Services
             await _productRepository.SaveChangesAsync();
 
             product.Category = category;
-
             return MapToDto(product);
         }
 
         public async Task<ProductResponseDto?> UpdateAsync(
-            int id,
-            ProductUpdateDto dto)
+            int id, ProductUpdateDto dto)
         {
             var product = await _productRepository.GetByIdAsync(id);
 
@@ -100,16 +95,38 @@ namespace ECommerceAPI.Services
             return true;
         }
 
+        public async Task<ProductSearchResponseDto> SearchAsync(
+            ProductSearchDto searchDto)
+        {
+            if (searchDto.MinPrice < 0 || searchDto.MaxPrice < 0)
+                throw new ArgumentException("Price cannot be negative.");
+
+            if (searchDto.MinPrice.HasValue &&
+                searchDto.MaxPrice.HasValue &&
+                searchDto.MinPrice > searchDto.MaxPrice)
+                throw new ArgumentException(
+                    "Minimum price cannot exceed maximum price.");
+
+            var result = await _productRepository.SearchAsync(searchDto);
+
+            return new ProductSearchResponseDto
+            {
+                Products = result.Products.Select(MapToDto).ToList(),
+                TotalCount = result.TotalCount,
+                PageNumber = result.PageNumber,
+                PageSize = result.PageSize
+            };
+        }
+
         private static void ValidateProduct(
-            string productName,
-            decimal price,
-            int stock)
+            string productName, decimal price, int stock)
         {
             if (string.IsNullOrWhiteSpace(productName))
                 throw new ArgumentException("Product name is required.");
 
             if (price <= 0)
-                throw new ArgumentException("Price must be greater than zero.");
+                throw new ArgumentException(
+                    "Price must be greater than zero.");
 
             if (stock < 0)
                 throw new ArgumentException("Stock cannot be negative.");

@@ -1,4 +1,3 @@
-
 using ECommerceAPI.DTOs;
 
 namespace ECommerceAPI.Services
@@ -16,5 +15,8 @@ namespace ECommerceAPI.Services
             ProductUpdateDto dto);
 
         Task<bool> DeleteAsync(int id);
+
+        Task<ProductSearchResponseDto> SearchAsync(ProductSearchDto searchDto);
     }
 }
+

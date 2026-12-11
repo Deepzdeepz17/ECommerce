@@ -1,5 +1,5 @@
-
 using ECommerceAPI.Models;
+using ECommerceAPI.DTOs;
 
 namespace ECommerceAPI.Repositories
 {
@@ -16,5 +16,7 @@ namespace ECommerceAPI.Repositories
         void Delete(Product product);
 
         Task SaveChangesAsync();
+
+        Task<ProductSearchResultDto> SearchAsync(ProductSearchDto searchDto);
     }
 }

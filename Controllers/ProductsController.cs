@@ -1,4 +1,3 @@
-
 using ECommerceAPI.DTOs;
 using ECommerceAPI.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -26,6 +25,22 @@ namespace ECommerceAPI.Controllers
             return Ok(products);
         }
 
+        // GET: api/Products/search
+        [HttpGet("search")]
+        public async Task<IActionResult> Search(
+            [FromQuery] ProductSearchDto searchDto)
+        {
+            try
+            {
+                var result = await _productService.SearchAsync(searchDto);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
         // GET: api/Products/1
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
@@ -50,8 +65,7 @@ namespace ECommerceAPI.Controllers
                 return CreatedAtAction(
                     nameof(GetById),
                     new { id = product.ProductId },
-                    product
-                );
+                    product);
             }
             catch (ArgumentException ex)
             {
