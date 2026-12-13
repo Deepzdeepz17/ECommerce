@@ -131,3 +131,5 @@ app.MapControllers();
 
 // Start application
 app.Run();
+
+builder.Services.AddScoped<OrderService>();
