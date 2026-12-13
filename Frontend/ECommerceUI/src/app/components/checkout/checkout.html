@@ -1,0 +1,41 @@
+<div class="container">
+  <h2>Checkout</h2>
+
+  <h3>Order Summary</h3>
+  <div *ngIf="items.length; else emptyCart">
+    <div *ngFor="let item of items">
+      <p>
+        {{ item.product?.productName || item.product?.ProductName || item.product?.name || 'Product' }}
+        × {{ item.quantity ?? item.Quantity }}
+        — ?{{ (item.product?.price ?? item.product?.Price ?? item.unitPrice ?? item.UnitPrice ?? 0) * (item.quantity ?? item.Quantity) }}
+      </p>
+    </div>
+    <h3>Total: ?{{ total }}</h3>
+  </div>
+  <ng-template #emptyCart>
+    <p>Your cart is empty. <a routerLink="/cart">Return to cart</a></p>
+  </ng-template>
+
+  <form [formGroup]="form" (ngSubmit)="placeOrder()">
+    <label>Delivery Address</label>
+    <textarea formControlName="deliveryAddress" rows="4"></textarea>
+    <small *ngIf="form.controls.deliveryAddress.touched && form.controls.deliveryAddress.errors?.['required']">
+      Delivery address is required.
+    </small>
+    <small *ngIf="form.controls.deliveryAddress.touched && form.controls.deliveryAddress.errors?.['minlength']">
+      Enter at least 10 characters.
+    </small>
+
+    <label>Payment Method</label>
+    <select formControlName="paymentMethod">
+      <option value="UPI">UPI</option>
+      <option value="Card">Card</option>
+      <option value="Cash on Delivery">Cash on Delivery</option>
+    </select>
+
+    <p *ngIf="error" style="color:red">{{ error }}</p>
+    <button type="submit" [disabled]="loading || !items.length">
+      {{ loading ? 'Processing...' : 'Place Order' }}
+    </button>
+  </form>
+</div>
