@@ -1,0 +1,13 @@
+<div class="container">
+  <h2>My Orders</h2>
+  <p *ngIf="error">{{ error }}</p>
+  <p *ngIf="!orders.length && !error">No orders found.</p>
+  <div *ngFor="let order of orders">
+    <hr>
+    <p>Order #{{ order.orderId }}</p>
+    <p>Date: {{ order.orderDate | date:'medium' }}</p>
+    <p>Total: ?{{ order.totalAmount }}</p>
+    <p>Status: {{ order.orderStatus }}</p>
+    <a [routerLink]="['/orders', order.orderId]">View Details</a>
+  </div>
+</div>
